@@ -2,398 +2,269 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Окно в зимний вечер — для бабушки Люды</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Окно в зимний вечер</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a1226; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
-  .top-ui { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
-  .hint-pill { background: rgba(12, 20, 42, 0.62); border: 1px solid rgba(255, 232, 195, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: rgba(255, 246, 230, 0.96); padding: 10px 16px; border-radius: 999px; font-size: 14px; line-height: 1.3; max-width: 74vw; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
-  .hint-sub { display: block; font-size: 11px; color: rgba(255, 224, 175, 0.78); margin-top: 2px; }
-  #soundBtn { pointer-events: auto; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 232, 195, 0.35); background: rgba(12, 20, 42, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff6e6; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-  #soundBtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .progress-wrap { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 10; pointer-events: none; }
-  .act-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 232, 195, 0.25); border: 1px solid rgba(255, 232, 195, 0.45); transition: all 0.4s ease; }
-  .act-dot.active { background: #ffd98a; box-shadow: 0 0 12px rgba(255, 217, 138, 0.85); transform: scale(1.25); }
-  .act-dot.done { background: rgba(255, 217, 138, 0.72); }
-  #cardOverlay { position: fixed; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 24px 18px 34px; pointer-events: none; opacity: 0; transform: translateY(28px); transition: opacity 1s ease, transform 1s ease; z-index: 20; }
-  #cardOverlay.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
-  .greeting-card { background: linear-gradient(180deg, rgba(18, 28, 56, 0.9), rgba(11, 18, 38, 0.95)); border: 1px solid rgba(255, 224, 165, 0.4); border-radius: 22px; padding: 24px 24px 20px; max-width: 420px; width: 100%; text-align: center; color: #fff6e6; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5); }
-  .greeting-card h1 { font-size: 23px; color: #ffe2a8; margin-bottom: 10px; }
-  .greeting-card p { font-size: 15px; line-height: 1.55; margin-bottom: 14px; }
-  .greeting-sign { font-size: 13px; color: rgba(255, 220, 165, 0.82); margin-bottom: 14px; }
-  #replayBtn { background: rgba(255, 217, 138, 0.18); border: 1px solid rgba(255, 217, 138, 0.5); color: #ffe6b3; padding: 9px 22px; border-radius: 999px; font-size: 14px; cursor: pointer; }
-  #errBox { position: fixed; bottom: 52px; left: 12px; right: 12px; background: rgba(120, 20, 30, 0.9); color: #fff; font-size: 12px; padding: 8px 12px; border-radius: 10px; display: none; z-index: 50; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b1530;font-family:system-ui,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#ui{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+#tip{background:rgba(12,20,42,.72);border:1px solid rgba(255,224,165,.35);color:#fff6e6;padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.3;max-width:74vw}
+#tip b{display:block;font-size:11px;color:#ffd98a;font-weight:400;margin-top:2px}
+#snd{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,224,165,.4);background:rgba(12,20,42,.72);color:#fff6e6;font-size:18px}
+#dots{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:5;pointer-events:none}
+.d{width:10px;height:10px;border-radius:50%;background:rgba(255,232,195,.25);border:1px solid rgba(255,232,195,.45)}
+.d.a{background:#ffd98a;transform:scale(1.25)}
+.d.ok{background:rgba(255,217,138,.7)}
+#card{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding:20px;background:rgba(5,10,22,.35);z-index:10}
+#card.show{display:flex}
+.box{width:100%;max-width:400px;background:#111d3b;color:#fff5e2;border:1px solid rgba(255,224,165,.45);border-radius:20px;padding:22px;text-align:center}
+.box h1{font-size:22px;color:#ffe1a3;margin-bottom:10px}
+.box p{font-size:15px;line-height:1.5;margin-bottom:12px}
+.box small{display:block;color:#ffd98a;margin-bottom:14px}
+.box button{background:#ffe1a3;color:#111d3b;border:0;border-radius:999px;padding:9px 20px;font-weight:600}
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas>
-<div id="errBox"></div>
-
-<div class="top-ui">
-  <div class="hint-pill">
-    <span id="hintMain">Проведи пальцем по стеклу, чтобы растопить иней</span>
-    <span class="hint-sub" id="hintSub">Акт 1 из 4 · Морозное окно</span>
-  </div>
-  <button id="soundBtn" type="button" aria-label="Звук">
-    <svg id="iconMuted" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
-    <svg id="iconSound" viewBox="0 0 24 24" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-  </button>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="tip">Проведи пальцем по стеклу, чтобы растопить иней<b id="sub">Акт 1 из 4</b></div>
+  <button id="snd" type="button">🔇</button>
 </div>
-
-<div class="progress-wrap">
-  <div class="act-dot active" data-act="1"></div>
-  <div class="act-dot" data-act="2"></div>
-  <div class="act-dot" data-act="3"></div>
-  <div class="act-dot" data-act="4"></div>
-</div>
-
-<div id="cardOverlay">
-  <div class="greeting-card">
-    <h1 id="cardTitle"></h1>
-    <p id="cardText"></p>
-    <div class="greeting-sign" id="cardSign"></div>
-    <button id="replayBtn" type="button">Посмотреть ещё раз</button>
+<div id="dots"><div class="d a"></div><div class="d"></div><div class="d"></div><div class="d"></div></div>
+<div id="card">
+  <div class="box">
+    <h1>Бабушка Люда, с Новым годом!</h1>
+    <p>Пусть в доме всегда будет тепло, уютно и светло. Крепкого здоровья и спокойных зимних вечеров.</p>
+    <small>С любовью, Ярослав</small>
+    <button id="again" type="button">Посмотреть ещё раз</button>
   </div>
 </div>
-
 <script>
-(() => {
-  const errBox = document.getElementById('errBox');
-  window.addEventListener('error', (e) => {
-    errBox.style.display = 'block';
-    errBox.textContent = 'Ошибка: ' + (e.message || 'скрипт не запустился');
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const tip = document.getElementById('tip');
+const snd = document.getElementById('snd');
+const card = document.getElementById('card');
+const dots = document.querySelectorAll('.d');
+
+let w = 0, h = 0, act = 1, t = 0, lit = 0, hc = 0, ac = null, sound = false, down = false;
+const frost = [], snow = [], sparks = [], meteors = [];
+const houses = [
+  {x:.18,y:.67,w:78,h:56,on:false},
+  {x:.39,y:.64,w:98,h:66,on:false},
+  {x:.62,y:.65,w:92,h:62,on:false},
+  {x:.82,y:.68,w:76,h:54,on:false}
+];
+const hpts = [
+  [0,.4],[-.34,.14],[-.56,-.14],[-.5,-.4],[-.26,-.52],[0,-.34],
+  [.26,-.52],[.5,-.4],[.56,-.14],[.34,.14]
+];
+
+function setTip(txt, sub) {
+  tip.innerHTML = txt + '<b>' + sub + '</b>';
+}
+function setDots() {
+  dots.forEach((d,i)=>{
+    d.className = 'd' + (i+1===act?' a':i+1<act?' ok':'');
   });
+}
+function beep(f) {
+  if (!sound) return;
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(ac.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.65);
+    o.stop(ac.currentTime + 0.7);
+  } catch (e) {}
+}
+snd.onclick = () => {
+  sound = !sound;
+  snd.textContent = sound ? '🔊' : '🔇';
+  if (sound) beep(660);
+};
 
-  const CONFIG = {
-    greetingTitle: "Бабушка Люда, с Новым годом!",
-    greetingText: "Пусть в доме всегда будет тепло, уютно и светло. Крепкого здоровья, спокойных зимних вечеров и побольше радостных моментов рядом с близкими.",
-    greetingSign: "С любовью, Ярослав",
-    frostClearThreshold: 0.52,
-    heartPoints: 10,
-    eraseRadius: 62
-  };
-
-  document.getElementById('cardTitle').textContent = CONFIG.greetingTitle;
-  document.getElementById('cardText').textContent = CONFIG.greetingText;
-  document.getElementById('cardSign').textContent = CONFIG.greetingSign;
-
-  const canvas = document.getElementById('scene');
-  const ctx = canvas.getContext('2d');
-  const frostCanvas = document.createElement('canvas');
-  const frostCtx = frostCanvas.getContext('2d');
-
-  let W = 0, H = 0, DPR = 1, time = 0, act = 1;
-  let frostGrid = [];
-  const COLS = 24, ROWS = 18;
-  let frostCleared = 0, frostFadeOut = 1, nightDepth = 0, garlandGlow = 0, heartLitCount = 0, heartBeat = 0;
-  let lastPt = null, pointerDown = false;
-
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const smoothstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
-
-  // Звук
-  let audioCtx = null, soundOn = false, ambientGain = null;
-  async function ensureAudio() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!audioCtx) {
-      audioCtx = new AC();
-      ambientGain = audioCtx.createGain();
-      ambientGain.gain.value = 0.0001;
-      ambientGain.connect(audioCtx.destination);
-      [174.61, 220, 261.63, 329.63].forEach((f, i) => {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = i % 2 ? 'triangle' : 'sine';
-        osc.frequency.value = f;
-        g.gain.value = 0.025;
-        osc.connect(g); g.connect(ambientGain); osc.start();
-      });
-    }
-    if (audioCtx.state === 'suspended') {
-      try { await audioCtx.resume(); } catch (_) {}
+function initFrost() {
+  frost.length = 0;
+  for (let y = 0; y < h; y += 28) {
+    for (let x = 0; x < w; x += 28) {
+      frost.push({x, y, a: 0.86});
     }
   }
+}
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  w = window.innerWidth; h = window.innerHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  initFrost();
+  snow.length = 0;
+  for (let i = 0; i < 65; i++) snow.push({x:Math.random()*w,y:Math.random()*h,r:1+Math.random()*2,v:20+Math.random()*30});
+}
 
-  function playBell(mult = 1, vol = 0.08) {
-    if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
-    const now = audioCtx.currentTime;
-    const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)] * mult, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(vol, now + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
-    osc.connect(g); g.connect(audioCtx.destination);
-    osc.start(now); osc.stop(now + 1.15);
+function erase(x, y) {
+  let cl = 0;
+  for (let i = 0; i < frost.length; i++) {
+    const p = frost[i];
+    if (Math.hypot(p.x - x, p.y - y) < 72) p.a = Math.max(0, p.a - 0.5);
+    if (p.a < 0.25) cl++;
   }
-
-  function playChord() {
-    if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
-    const now = audioCtx.currentTime;
-    [349.23, 440, 523.25, 659.25, 783.99].forEach((f, i) => {
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(f, now + i * 0.09);
-      g.gain.setValueAtTime(0.0001, now + i * 0.09);
-      g.gain.linearRampToValueAtTime(0.06, now + i * 0.09 + 0.1);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 2.6);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 2.7);
-    });
+  const pct = frost.length ? Math.round((cl / frost.length) / 0.5 * 100) : 0;
+  if (act === 1) setTip('Проведи пальцем по стеклу, чтобы растопить иней', 'Акт 1 из 4 · ' + Math.min(100, pct) + '%');
+  if (frost.length && cl / frost.length > 0.5 && act === 1) {
+    act = 2; setDots(); beep(523);
+    setTip('Нажимай на деревянные домики, чтобы зажечь свет', 'Акт 2 из 4 · 0 из ' + houses.length);
   }
+}
 
-  const soundBtn = document.getElementById('soundBtn');
-  const iconMuted = document.getElementById('iconMuted');
-  const iconSound = document.getElementById('iconSound');
-  soundBtn.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    await ensureAudio();
-    soundOn = !soundOn;
-    iconMuted.style.display = soundOn ? 'none' : 'block';
-    iconSound.style.display = soundOn ? 'block' : 'none';
-    if (ambientGain && audioCtx) {
-      ambientGain.gain.setTargetAtTime(soundOn ? 0.9 : 0.0001, audioCtx.currentTime, 0.25);
+function tap(x, y) {
+  if (act === 1) { erase(x, y); return; }
+  if (act === 2) {
+    for (const hs of houses) {
+      const hx = hs.x * w, hy = hs.y * h;
+      if (!hs.on && Math.abs(x - hx) < hs.w * 0.7 && y > hy - hs.h - 45 && y < hy + 25) {
+        hs.on = true; lit++; beep(550 + lit * 60);
+        setTip('Нажимай на деревянные домики, чтобы зажечь свет', 'Акт 2 из 4 · ' + lit + ' из ' + houses.length);
+      }
     }
-    if (soundOn) playBell(1.05, 0.12);
-  });
-
-  // Домики
-  let houses = [];
-  const smoke = [];
-  function layoutHouses() {
-    const prev = houses.map(h => h.lit);
-    houses = [
-      { nx: 0.18, ny: 0.67, w: 88,  h: 62, roofH: 36, lit: prev[0] || false, glow: prev[0] ? 1 : 0, wood: [92, 60, 40],  win: 1 },
-      { nx: 0.37, ny: 0.64, w: 122, h: 76, roofH: 44, lit: prev[1] || false, glow: prev[1] ? 1 : 0, wood: [106, 69, 45], win: 2 },
-      { nx: 0.61, ny: 0.65, w: 110, h: 70, roofH: 40, lit: prev[2] || false, glow: prev[2] ? 1 : 0, wood: [86, 56, 38],  win: 2 },
-      { nx: 0.82, ny: 0.68, w: 86,  h: 58, roofH: 34, lit: prev[3] || false, glow: prev[3] ? 1 : 0, wood: [98, 64, 42],  win: 1 }
-    ];
-  }
-
-  function buildFrost() {
-    frostGrid = new Array(COLS * ROWS).fill(0);
-    frostCleared = 0;
-    frostFadeOut = 1;
-    frostCtx.globalCompositeOperation = 'source-over';
-    frostCtx.clearRect(0, 0, W, H);
-    const g = frostCtx.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-    g.addColorStop(0, 'rgba(218, 232, 248, 0.78)');
-    g.addColorStop(1, 'rgba(178, 204, 236, 0.96)');
-    frostCtx.fillStyle = g;
-    frostCtx.fillRect(0, 0, W, H);
-    frostCtx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-    for (let i = 0; i < 320; i++) {
-      frostCtx.beginPath();
-      frostCtx.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 2.5, 0, Math.PI * 2);
-      frostCtx.fill();
+    if (lit === houses.length) {
+      act = 3; setDots(); beep(698);
+      setTip('Коснись искорок, чтобы собрать сердце в небе', 'Акт 3 из 4 · 0 / ' + hpts.length);
+      for (let i = 0; i < 6; i++) sparks.push({x:w*(.18+Math.random()*.64),y:h*(.16+Math.random()*.32),ok:false});
     }
+    return;
   }
-
-  const hintMain = document.getElementById('hintMain');
-  const hintSub = document.getElementById('hintSub');
-  const cardOverlay = document.getElementById('cardOverlay');
-  const dots = Array.from(document.querySelectorAll('.act-dot'));
-
-  const sparks = [], trails = [], meteors = [];
-  const heartVerts = [
-    [0, 0.42], [-0.35, 0.14], [-0.58, -0.16], [-0.54, -0.44], [-0.32, -0.58],
-    [-0.12, -0.48], [0, -0.32], [0.12, -0.48], [0.32, -0.58], [0.54, -0.44]
-  ];
-  function heartPt(i) {
-    const [dx, dy] = heartVerts[i];
-    const s = Math.min(W * 0.3, H * 0.24) * (act === 4 ? 1 + Math.sin(heartBeat * 2.1) * 0.03 : 1);
-    return { x: W * 0.5 + dx * s, y: H * 0.27 + dy * s };
-  }
-  function spawnSparks() {
-    sparks.length = 0;
-    for (let i = 0; i < 6; i++) {
-      sparks.push({ x: W * (0.15 + Math.random() * 0.7), y: H * (0.16 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 14, phase: Math.random() * 6, done: false });
-    }
-  }
-
-  function setAct(n) {
-    act = n;
-    dots.forEach((d, i) => { d.classList.toggle('active', i + 1 === act); d.classList.toggle('done', i + 1 < act); });
-    if (act === 1) { hintMain.textContent = "Проведи пальцем по стеклу, чтобы растопить иней"; hintSub.textContent = "Акт 1 из 4 · Морозное окно"; }
-    else if (act === 2) { hintMain.textContent = "Нажимай на деревянные домики, чтобы зажечь свет"; hintSub.textContent = "Акт 2 из 4 · Тёплые окна"; playBell(1.05, 0.09); }
-    else if (act === 3) { hintMain.textContent = "Коснись искорок, чтобы собрать сердце в небе"; hintSub.textContent = `Акт 3 из 4 · Созвездие (0 / ${CONFIG.heartPoints})`; spawnSparks(); playBell(1.2, 0.09); }
-    else { hintMain.textContent = "С Новым годом!"; hintSub.textContent = "Акт 4 из 4 · Звездопад"; playChord(); setTimeout(() => cardOverlay.classList.add('visible'), 1100); }
-  }
-
-  function eraseAt(x, y) {
-    if (act !== 1) return;
-    const r = CONFIG.eraseRadius;
-    frostCtx.save();
-    frostCtx.globalCompositeOperation = 'destination-out';
-    const rg = frostCtx.createRadialGradient(x, y, r * 0.15, x, y, r);
-    rg.addColorStop(0, 'rgba(0,0,0,0.85)');
-    rg.addColorStop(1, 'rgba(0,0,0,0)');
-    frostCtx.fillStyle = rg;
-    frostCtx.beginPath(); frostCtx.arc(x, y, r, 0, Math.PI * 2); frostCtx.fill();
-    frostCtx.restore();
-
-    for (let gy = 0; gy < ROWS; gy++) {
-      for (let gx = 0; gx < COLS; gx++) {
-        const cx = ((gx + 0.5) / COLS) * W, cy = ((gy + 0.5) / ROWS) * H;
-        if (Math.hypot(cx - x, cy - y) < r * 0.95) {
-          const idx = gy * COLS + gx;
-          frostGrid[idx] = Math.min(1, frostGrid[idx] + 0.55);
+  if (act === 3) {
+    for (const s of sparks) {
+      if (!s.ok && Math.hypot(s.x - x, s.y - y) < 58) {
+        s.ok = true; hc++; beep(680 + hc * 35);
+        setTip('Коснись искорок, чтобы собрать сердце в небе', 'Акт 3 из 4 · ' + hc + ' / ' + hpts.length);
+        if (hc < hpts.length) sparks.push({x:w*(.18+Math.random()*.64),y:h*(.16+Math.random()*.32),ok:false});
+        else {
+          act = 4; setDots(); beep(880);
+          setTip('С наступающим Новым годом!', 'Акт 4 из 4 · Звездопад');
+          setTimeout(() => card.classList.add('show'), 900);
         }
-      }
-    }
-    frostCleared = frostGrid.reduce((a, b) => a + b, 0) / frostGrid.length;
-    const pct = Math.min(100, Math.round((frostCleared / CONFIG.frostClearThreshold) * 100));
-    hintSub.textContent = `Акт 1 из 4 · Оттаяло ${pct}%`;
-    if (frostCleared >= CONFIG.frostClearThreshold) setAct(2);
-  }
-
-  function eraseSegment(p1, p2) {
-    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-    const steps = Math.max(1, Math.ceil(dist / 18));
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      eraseAt(lerp(p1.x, p2.x, t), lerp(p1.y, p2.y, t));
-    }
-  }
-
-  function tapHouse(x, y) {
-    const sc = clamp(Math.min(W / 920, H / 680), 0.65, 1.15);
-    for (const h of houses) {
-      const hx = h.nx * W, hy = h.ny * H, hw = h.w * sc, hh = (h.h + h.roofH) * sc;
-      if (Math.abs(x - hx) <= hw * 0.72 && y >= hy - hh * 1.1 && y <= hy + 24) {
-        if (!h.lit) {
-          h.lit = true;
-          playBell(0.95 + Math.random() * 0.3, 0.1);
-          const lit = houses.filter(it => it.lit).length;
-          hintSub.textContent = `Акт 2 из 4 · Зажжено: ${lit} из ${houses.length}`;
-          if (lit === houses.length) setTimeout(() => { if (act === 2) setAct(3); }, 800);
-        }
-        return;
+        break;
       }
     }
   }
+}
 
-  canvas.addEventListener('pointerdown', async (e) => {
-    await ensureAudio();
-    pointerDown = true;
-    const pt = { x: e.clientX, y: e.clientY };
-    lastPt = pt;
-    if (act === 1) eraseAt(pt.x, pt.y);
-    if (act === 2) tapHouse(pt.x, pt.y);
-    if (act === 3) {
-      for (const s of sparks) {
-        if (!s.done && Math.hypot(s.x - pt.x, s.y - pt.y) < 64) {
-          s.done = true;
-          const dest = heartPt(Math.min(heartLitCount, CONFIG.heartPoints - 1));
-          heartLitCount++;
-          playBell(1 + heartLitCount * 0.04, 0.1);
-          hintSub.textContent = `Акт 3 из 4 · Созвездие (${heartLitCount} / ${CONFIG.heartPoints})`;
-          trails.push({ sx: s.x, sy: s.y, tx: dest.x, ty: dest.y, t: 0 });
-          if (heartLitCount >= CONFIG.heartPoints) setTimeout(() => { if (act === 3) setAct(4); }, 850);
-          else setTimeout(() => {
-            if (act === 3 && sparks.filter(x => !x.done).length < 4) {
-              sparks.push({ x: W * (0.15 + Math.random() * 0.7), y: H * (0.16 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 14, phase: Math.random() * 6, done: false });
-            }
-          }, 450);
-          break;
-        }
-      }
-    }
-  });
+c.addEventListener('touchstart', e => { e.preventDefault(); const p = e.touches[0]; tap(p.clientX, p.clientY); }, {passive:false});
+c.addEventListener('touchmove', e => { e.preventDefault(); if (act === 1) { const p = e.touches[0]; erase(p.clientX, p.clientY); } }, {passive:false});
+c.addEventListener('mousedown', e => { down = true; tap(e.clientX, e.clientY); });
+c.addEventListener('mousemove', e => { if (act === 1 && down) erase(e.clientX, e.clientY); });
+window.addEventListener('mouseup', () => down = false);
+document.getElementById('again').onclick = () => {
+  card.classList.remove('show');
+  act = 1; lit = 0; hc = 0; sparks.length = 0; meteors.length = 0;
+  houses.forEach(hs => hs.on = false);
+  setDots(); setTip('Проведи пальцем по стеклу, чтобы растопить иней', 'Акт 1 из 4');
+  initFrost();
+};
+window.addEventListener('resize', resize);
+resize();
 
-  canvas.addEventListener('pointermove', (e) => {
-    if (act !== 1) return;
-    if (!pointerDown && e.pointerType !== 'mouse') return;
-    const pt = { x: e.clientX, y: e.clientY };
-    if (lastPt) eraseSegment(lastPt, pt);
-    else eraseAt(pt.x, pt.y);
-    lastPt = pt;
-  });
+function loop() {
+  t += 0.016;
+  ctx.fillStyle = act >= 3 ? '#09122b' : '#162852';
+  ctx.fillRect(0, 0, w, h);
 
-  window.addEventListener('pointerup', () => { pointerDown = false; lastPt = null; });
-
-  document.getElementById('replayBtn').addEventListener('click', () => {
-    cardOverlay.classList.remove('visible');
-    heartLitCount = 0; garlandGlow = 0; nightDepth = 0;
-    sparks.length = 0; trails.length = 0; meteors.length = 0;
-    houses.forEach(h => { h.lit = false; h.glow = 0; });
-    buildFrost();
-    setAct(1);
-  });
-
-  const stars = Array.from({ length: 120 }, () => ({ nx: Math.random(), ny: Math.random() * 0.56, r: 0.7 + Math.random() * 1.4, ph: Math.random() * 6.28 }));
-  const snow = Array.from({ length: 70 }, () => ({ nx: Math.random(), ny: Math.random(), r: 1.2 + Math.random() * 2.1, vy: 0.025 + Math.random() * 0.03, ph: Math.random() * 6.28 }));
-
-  function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    frostCanvas.width = W; frostCanvas.height = H;
-    buildFrost();
-    layoutHouses();
+  // Звёзды-фон
+  ctx.fillStyle = 'rgba(240,246,255,.75)';
+  for (let i = 0; i < 40; i++) {
+    const sx = ((i * 97) % 100) / 100 * w;
+    const sy = ((i * 53) % 52) / 100 * h;
+    ctx.beginPath(); ctx.arc(sx, sy, 1.1, 0, 6.28); ctx.fill();
   }
 
-  let last = performance.now();
-  function frame(now) {
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now; time += dt;
-    if (act === 4) heartBeat += dt;
-    nightDepth += ((act >= 3 ? 1 : act === 2 ? 0.45 : 0.1) - nightDepth) * (1 - Math.exp(-dt * 1.2));
-    garlandGlow += ((act >= 2 ? 1 : 0) - garlandGlow) * (1 - Math.exp(-dt * 1.3));
-    if (act >= 2 && frostFadeOut > 0.005) frostFadeOut = Math.max(0, frostFadeOut - dt * 0.7);
+  // Звездопад в 4 акте
+  if (act === 4 && Math.random() < 0.04) meteors.push({x:Math.random()*w*.8,y:Math.random()*h*.2,l:1});
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i]; m.x += 6; m.y += 3; m.l -= 0.025;
+    if (m.l <= 0) { meteors.splice(i, 1); continue; }
+    ctx.strokeStyle = 'rgba(255,244,200,' + m.l + ')'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - 50, m.y - 25); ctx.stroke();
+  }
 
-    // Небо
-    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.78);
-    sky.addColorStop(0, `rgb(${Math.round(lerp(18, 7, nightDepth))},${Math.round(lerp(30, 14, nightDepth))},${Math.round(lerp(66, 38, nightDepth))})`);
-    sky.addColorStop(1, `rgb(${Math.round(lerp(62, 30, nightDepth))},${Math.round(lerp(78, 52, nightDepth))},${Math.round(lerp(118, 94, nightDepth))})`);
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-
-    for (const s of stars) {
-      const a = (0.4 + 0.6 * Math.sin(time * 2 + s.ph)) * lerp(0.5, 0.95, nightDepth);
-      ctx.fillStyle = `rgba(240,246,255,${a.toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(s.nx * W, s.ny * H, s.r, 0, Math.PI * 2); ctx.fill();
+  // Созвездие-сердце
+  if (hc > 0) {
+    const s = Math.min(w, h) * 0.28;
+    ctx.strokeStyle = 'rgba(255,220,232,.85)'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i < hc; i++) {
+      const px = w * .5 + hpts[i][0] * s, py = h * .28 + hpts[i][1] * s;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
-
-    // Созвездие-сердце
-    if (heartLitCount > 0) {
-      const pts = heartVerts.map((_, i) => heartPt(i));
-      ctx.strokeStyle = 'rgba(255, 224, 232, 0.7)'; ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = 0; i < heartLitCount; i++) { if (i === 0) ctx.moveTo(pts[0].x, pts[0].y); else ctx.lineTo(pts[i].x, pts[i].y); }
-      if (heartLitCount >= CONFIG.heartPoints) ctx.lineTo(pts[0].x, pts[0].y);
-      ctx.stroke();
-      for (let i = 0; i < heartLitCount; i++) {
-        ctx.fillStyle = '#fff4d6';
-        ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 4, 0, Math.PI * 2); ctx.fill();
-      }
+    if (hc === hpts.length) ctx.closePath();
+    ctx.stroke();
+    for (let i = 0; i < hc; i++) {
+      ctx.fillStyle = '#fff5d6';
+      ctx.beginPath(); ctx.arc(w * .5 + hpts[i][0] * s, h * .28 + hpts[i][1] * s, 4, 0, 6.28); ctx.fill();
     }
+  }
 
-    // Холмы и снег
-    ctx.fillStyle = '#253659';
-    ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H * 0.58); ctx.quadraticCurveTo(W * 0.5, H * 0.48, W, H * 0.57); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#b9cde6';
-    ctx.beginPath(); ctx.moveTo(0, H * 0.66); ctx.quadraticCurveTo(W * 0.5, H * 0.6, W, H * 0.68); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  // Холмы и снег
+  ctx.fillStyle = '#253659';
+  ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h*.58); ctx.quadraticCurveTo(w*.5, h*.49, w, h*.57); ctx.lineTo(w, h); ctx.fill();
+  ctx.fillStyle = '#c5d8ee';
+  ctx.beginPath(); ctx.moveTo(0, h*.66); ctx.quadraticCurveTo(w*.5, h*.6, w, h*.68); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
 
-    // Деревянные домики
-    const sc = clamp(Math.min(W / 920, H / 680), 0.65, 1.15);
-    for (const h of houses) {
-      h.glow += ((h.lit ? 1 : 0) - h.glow) * (1 - Math.exp(-dt * 2.5));
-      const x = h.nx * W, y = h.ny * H, w = h.w * sc, hh = h.h * sc, rh = h.roofH * sc;
-      ctx.save(); ctx.translate(x, y);
-      // Труба и дымок
-      ctx.fillStyle = '#4a3633'; ctx.fillRect(w * 0.22, -hh - rh * 0.75, 10 * sc, 18 * sc);
-      if (Math.random() < dt * (h.lit ? 3 : 1.2)) smoke.push({ x: x + w * 0.27, y: y - hh - rh * 0.8, vy: -18 - Math.random() * 10, r: 4 * sc, life: 0, max: 2.8 });
-      // Сруб
-      ctx.fillStyle = `rgb(${h.wood.join(',')})`; ctx.fillRect(-w * 0.5, -hh, w, hh);
-      for (let i = 0; i < 6; i++) {
-        const ly = -hh + (i * hh) / 6;
-        ctx.strokeStyle = 'rgba(25,14,8,0.45)'; ctx.lineWidth = 1.4 * sc;
-        ctx.beginPath(); ctx.moveTo(-w * 0.53, ly); ctx.lineTo(w * 0.53, ly
+  // Деревянные домики
+  for (const hs of houses) {
+    const x = hs.x * w, y = hs.y * h;
+    ctx.fillStyle = '#5c3b26'; ctx.fillRect(x - hs.w/2, y - hs.h, hs.w, hs.h);
+    ctx.strokeStyle = 'rgba(25,14,8,.45)'; ctx.lineWidth = 1.5;
+    for (let b = 1; b < 5; b++) {
+      const ly = y - hs.h + (hs.h / 5) * b;
+      ctx.beginPath(); ctx.moveTo(x - hs.w/2, ly); ctx.lineTo(x + hs.w/2, ly); ctx.stroke();
+    }
+    ctx.fillStyle = '#3b2518';
+    ctx.beginPath(); ctx.moveTo(x - hs.w*.62, y - hs.h); ctx.lineTo(x, y - hs.h - 32); ctx.lineTo(x + hs.w*.62, y - hs.h); ctx.fill();
+    ctx.strokeStyle = '#e7f0fa'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x - hs.w*.62, y - hs.h); ctx.lineTo(x, y - hs.h - 32); ctx.lineTo(x + hs.w*.62, y - hs.h); ctx.stroke();
+    ctx.fillStyle = hs.on ? '#ffd97d' : '#1f2b44';
+    ctx.fillRect(x - 11, y - hs.h * .62, 22, 22);
+    ctx.strokeStyle = '#d6c4ae'; ctx.lineWidth = 2; ctx.strokeRect(x - 11, y - hs.h * .62, 22, 22);
+    if (act === 2 && !hs.on) {
+      ctx.strokeStyle = 'rgba(255,224,150,' + (.4 + .4*Math.sin(t*4)) + ')';
+      ctx.beginPath(); ctx.arc(x, y - hs.h*.5, 22 + 5*Math.sin(t*4), 0, 6.28); ctx.stroke();
+    }
+  }
+
+  // Искры
+  for (const s of sparks) {
+    if (s.ok) continue;
+    ctx.fillStyle = '#ffe59e';
+    ctx.beginPath(); ctx.arc(s.x, s.y, 12 + Math.sin(t*4)*2, 0, 6.28); ctx.fill();
+  }
+
+  // Снег
+  ctx.fillStyle = 'rgba(245,250,255,.85)';
+  for (const s of snow) {
+    s.y += s.v * 0.016; if (s.y > h) { s.y = -4; s.x = Math.random() * w; }
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+  }
+
+  // Иней
+  if (act === 1) {
+    for (let i = 0; i < frost.length; i++) {
+      const p = frost[i]; if (p.a <= 0.02) continue;
+      ctx.fillStyle = 'rgba(210,228,248,' + p.a + ')';
+      ctx.fillRect(p.x, p.y, 29, 29);
+    }
+  }
+
+  // Рамка окна
+  ctx.strokeStyle = '#3b2418'; ctx.lineWidth = 18; ctx.strokeRect(0, 0, w, h);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
