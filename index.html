@@ -1,270 +1,110 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Окно в зимний вечер</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#0b1530;font-family:system-ui,sans-serif;touch-action:none}
-canvas{display:block;width:100%;height:100%}
-#ui{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
-#tip{background:rgba(12,20,42,.72);border:1px solid rgba(255,224,165,.35);color:#fff6e6;padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.3;max-width:74vw}
-#tip b{display:block;font-size:11px;color:#ffd98a;font-weight:400;margin-top:2px}
-#snd{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,224,165,.4);background:rgba(12,20,42,.72);color:#fff6e6;font-size:18px}
-#dots{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:5;pointer-events:none}
-.d{width:10px;height:10px;border-radius:50%;background:rgba(255,232,195,.25);border:1px solid rgba(255,232,195,.45)}
-.d.a{background:#ffd98a;transform:scale(1.25)}
-.d.ok{background:rgba(255,217,138,.7)}
-#card{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding:20px;background:rgba(5,10,22,.35);z-index:10}
-#card.show{display:flex}
-.box{width:100%;max-width:400px;background:#111d3b;color:#fff5e2;border:1px solid rgba(255,224,165,.45);border-radius:20px;padding:22px;text-align:center}
-.box h1{font-size:22px;color:#ffe1a3;margin-bottom:10px}
-.box p{font-size:15px;line-height:1.5;margin-bottom:12px}
-.box small{display:block;color:#ffd98a;margin-bottom:14px}
-.box button{background:#ffe1a3;color:#111d3b;border:0;border-radius:999px;padding:9px 20px;font-weight:600}
-</style>
-</head>
-<body>
-<canvas id="c"></canvas>
-<div id="ui">
-  <div id="tip">Проведи пальцем по стеклу, чтобы растопить иней<b id="sub">Акт 1 из 4</b></div>
-  <button id="snd" type="button">🔇</button>
-</div>
-<div id="dots"><div class="d a"></div><div class="d"></div><div class="d"></div><div class="d"></div></div>
-<div id="card">
-  <div class="box">
-    <h1>Бабушка Люда, с Новым годом!</h1>
-    <p>Пусть в доме всегда будет тепло, уютно и светло. Крепкого здоровья и спокойных зимних вечеров.</p>
-    <small>С любовью, Ярослав</small>
-    <button id="again" type="button">Посмотреть ещё раз</button>
-  </div>
-</div>
-<script>
-const c = document.getElementById('c');
-const ctx = c.getContext('2d');
-const tip = document.getElementById('tip');
-const snd = document.getElementById('snd');
-const card = document.getElementById('card');
-const dots = document.querySelectorAll('.d');
+  let ambGain = null, ambTimer = null, ambNodes = [];
+  const ambChords = [
+    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+    [196.00, 246.94, 293.66, 392.00], // G
+    [164.81, 196.00, 246.94, 329.63], // Em
+    [146.83, 174.61, 220.00, 293.66]  // Dm
+  ];
+  const musicBox = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+  let chordIdx = 0;
 
-let w = 0, h = 0, act = 1, t = 0, lit = 0, hc = 0, ac = null, sound = false, down = false;
-const frost = [], snow = [], sparks = [], meteors = [];
-const houses = [
-  {x:.18,y:.67,w:78,h:56,on:false},
-  {x:.39,y:.64,w:98,h:66,on:false},
-  {x:.62,y:.65,w:92,h:62,on:false},
-  {x:.82,y:.68,w:76,h:54,on:false}
-];
-const hpts = [
-  [0,.4],[-.34,.14],[-.56,-.14],[-.5,-.4],[-.26,-.52],[0,-.34],
-  [.26,-.52],[.5,-.4],[.56,-.14],[.34,.14]
-];
-
-function setTip(txt, sub) {
-  tip.innerHTML = txt + '<b>' + sub + '</b>';
-}
-function setDots() {
-  dots.forEach((d,i)=>{
-    d.className = 'd' + (i+1===act?' a':i+1<act?' ok':'');
-  });
-}
-function beep(f) {
-  if (!sound) return;
-  try {
+  function ensureAudio() {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') ac.resume();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'sine'; o.frequency.value = f;
-    g.gain.value = 0.08;
-    o.connect(g); g.connect(ac.destination);
-    o.start();
-    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.65);
-    o.stop(ac.currentTime + 0.7);
-  } catch (e) {}
-}
-snd.onclick = () => {
-  sound = !sound;
-  snd.textContent = sound ? '🔊' : '🔇';
-  if (sound) beep(660);
-};
-
-function initFrost() {
-  frost.length = 0;
-  for (let y = 0; y < h; y += 28) {
-    for (let x = 0; x < w; x += 28) {
-      frost.push({x, y, a: 0.86});
-    }
   }
-}
-function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  w = window.innerWidth; h = window.innerHeight;
-  c.width = w * dpr; c.height = h * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  initFrost();
-  snow.length = 0;
-  for (let i = 0; i < 65; i++) snow.push({x:Math.random()*w,y:Math.random()*h,r:1+Math.random()*2,v:20+Math.random()*30});
-}
 
-function erase(x, y) {
-  let cl = 0;
-  for (let i = 0; i < frost.length; i++) {
-    const p = frost[i];
-    if (Math.hypot(p.x - x, p.y - y) < 72) p.a = Math.max(0, p.a - 0.5);
-    if (p.a < 0.25) cl++;
-  }
-  const pct = frost.length ? Math.round((cl / frost.length) / 0.5 * 100) : 0;
-  if (act === 1) setTip('Проведи пальцем по стеклу, чтобы растопить иней', 'Акт 1 из 4 · ' + Math.min(100, pct) + '%');
-  if (frost.length && cl / frost.length > 0.5 && act === 1) {
-    act = 2; setDots(); beep(523);
-    setTip('Нажимай на деревянные домики, чтобы зажечь свет', 'Акт 2 из 4 · 0 из ' + houses.length);
-  }
-}
+  function startAmbient() {
+    ensureAudio();
+    if (ambGain) return;
+    const now = ac.currentTime;
+    ambGain = ac.createGain();
+    ambGain.gain.setValueAtTime(0.0001, now);
+    ambGain.gain.linearRampToValueAtTime(0.032, now + 2.2);
 
-function tap(x, y) {
-  if (act === 1) { erase(x, y); return; }
-  if (act === 2) {
-    for (const hs of houses) {
-      const hx = hs.x * w, hy = hs.y * h;
-      if (!hs.on && Math.abs(x - hx) < hs.w * 0.7 && y > hy - hs.h - 45 && y < hy + 25) {
-        hs.on = true; lit++; beep(550 + lit * 60);
-        setTip('Нажимай на деревянные домики, чтобы зажечь свет', 'Акт 2 из 4 · ' + lit + ' из ' + houses.length);
+    const filter = ac.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 620;
+    ambGain.connect(filter);
+    filter.connect(ac.destination);
+
+    const freqs = ambChords[chordIdx];
+    ambNodes = freqs.map((f, i) => {
+      const o = ac.createOscillator();
+      o.type = i % 2 === 0 ? 'sine' : 'triangle';
+      o.frequency.setValueAtTime(f, now);
+      o.detune.value = (i - 1.5) * 4;
+      o.connect(ambGain);
+      o.start(now);
+      return o;
+    });
+
+    ambTimer = setInterval(() => {
+      if (!sound || !ac) return;
+      chordIdx = (chordIdx + 1) % ambChords.length;
+      const tNow = ac.currentTime;
+      const next = ambChords[chordIdx];
+      ambNodes.forEach((o, i) => {
+        if (next[i]) o.frequency.exponentialRampToValueAtTime(next[i], tNow + 2.4);
+      });
+      if (Math.random() < 0.85) {
+        const note = musicBox[Math.floor(Math.random() * musicBox.length)];
+        playNote(note, 2.2, 0.022);
       }
+    }, 3600);
+  }
+
+  function stopAmbient() {
+    if (ambTimer) { clearInterval(ambTimer); ambTimer = null; }
+    if (!ambGain || !ac) return;
+    const now = ac.currentTime;
+    const g = ambGain;
+    const nodes = ambNodes;
+    ambGain = null;
+    ambNodes = [];
+    g.gain.cancelScheduledValues(now);
+    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+    setTimeout(() => {
+      nodes.forEach(o => { try { o.stop(); o.disconnect(); } catch (_) {} });
+      try { g.disconnect(); } catch (_) {}
+    }, 900);
+  }
+
+  function playNote(freq, dur = 1.2, vol = 0.048) {
+    if (!sound) return;
+    try {
+      ensureAudio();
+      const now = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = 1350;
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(f); f.connect(g); g.connect(ac.destination);
+      o.start(now); o.stop(now + dur + 0.06);
+    } catch (_) {}
+  }
+
+  function playRub() {
+    if (!sound || t - lastRubSound < 0.14) return;
+    lastRubSound = t;
+    playNote(320 + Math.random() * 140, 0.22, 0.015);
+  }
+
+  function playFinale() {
+    [349.23, 440, 523.25, 659.25, 783.99, 987.77].forEach((f, i) => {
+      setTimeout(() => playNote(f, 2.4, 0.042), i * 150);
+    });
+  }
+
+  snd.onclick = () => {
+    sound = !sound;
+    snd.textContent = sound ? '🔊' : '🔇';
+    if (sound) {
+      startAmbient();
+      playNote(523.25, 1.3, 0.05);
+    } else {
+      stopAmbient();
     }
-    if (lit === houses.length) {
-      act = 3; setDots(); beep(698);
-      setTip('Коснись искорок, чтобы собрать сердце в небе', 'Акт 3 из 4 · 0 / ' + hpts.length);
-      for (let i = 0; i < 6; i++) sparks.push({x:w*(.18+Math.random()*.64),y:h*(.16+Math.random()*.32),ok:false});
-    }
-    return;
-  }
-  if (act === 3) {
-    for (const s of sparks) {
-      if (!s.ok && Math.hypot(s.x - x, s.y - y) < 58) {
-        s.ok = true; hc++; beep(680 + hc * 35);
-        setTip('Коснись искорок, чтобы собрать сердце в небе', 'Акт 3 из 4 · ' + hc + ' / ' + hpts.length);
-        if (hc < hpts.length) sparks.push({x:w*(.18+Math.random()*.64),y:h*(.16+Math.random()*.32),ok:false});
-        else {
-          act = 4; setDots(); beep(880);
-          setTip('С наступающим Новым годом!', 'Акт 4 из 4 · Звездопад');
-          setTimeout(() => card.classList.add('show'), 900);
-        }
-        break;
-      }
-    }
-  }
-}
-
-c.addEventListener('touchstart', e => { e.preventDefault(); const p = e.touches[0]; tap(p.clientX, p.clientY); }, {passive:false});
-c.addEventListener('touchmove', e => { e.preventDefault(); if (act === 1) { const p = e.touches[0]; erase(p.clientX, p.clientY); } }, {passive:false});
-c.addEventListener('mousedown', e => { down = true; tap(e.clientX, e.clientY); });
-c.addEventListener('mousemove', e => { if (act === 1 && down) erase(e.clientX, e.clientY); });
-window.addEventListener('mouseup', () => down = false);
-document.getElementById('again').onclick = () => {
-  card.classList.remove('show');
-  act = 1; lit = 0; hc = 0; sparks.length = 0; meteors.length = 0;
-  houses.forEach(hs => hs.on = false);
-  setDots(); setTip('Проведи пальцем по стеклу, чтобы растопить иней', 'Акт 1 из 4');
-  initFrost();
-};
-window.addEventListener('resize', resize);
-resize();
-
-function loop() {
-  t += 0.016;
-  ctx.fillStyle = act >= 3 ? '#09122b' : '#162852';
-  ctx.fillRect(0, 0, w, h);
-
-  // Звёзды-фон
-  ctx.fillStyle = 'rgba(240,246,255,.75)';
-  for (let i = 0; i < 40; i++) {
-    const sx = ((i * 97) % 100) / 100 * w;
-    const sy = ((i * 53) % 52) / 100 * h;
-    ctx.beginPath(); ctx.arc(sx, sy, 1.1, 0, 6.28); ctx.fill();
-  }
-
-  // Звездопад в 4 акте
-  if (act === 4 && Math.random() < 0.04) meteors.push({x:Math.random()*w*.8,y:Math.random()*h*.2,l:1});
-  for (let i = meteors.length - 1; i >= 0; i--) {
-    const m = meteors[i]; m.x += 6; m.y += 3; m.l -= 0.025;
-    if (m.l <= 0) { meteors.splice(i, 1); continue; }
-    ctx.strokeStyle = 'rgba(255,244,200,' + m.l + ')'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - 50, m.y - 25); ctx.stroke();
-  }
-
-  // Созвездие-сердце
-  if (hc > 0) {
-    const s = Math.min(w, h) * 0.28;
-    ctx.strokeStyle = 'rgba(255,220,232,.85)'; ctx.lineWidth = 2; ctx.beginPath();
-    for (let i = 0; i < hc; i++) {
-      const px = w * .5 + hpts[i][0] * s, py = h * .28 + hpts[i][1] * s;
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    if (hc === hpts.length) ctx.closePath();
-    ctx.stroke();
-    for (let i = 0; i < hc; i++) {
-      ctx.fillStyle = '#fff5d6';
-      ctx.beginPath(); ctx.arc(w * .5 + hpts[i][0] * s, h * .28 + hpts[i][1] * s, 4, 0, 6.28); ctx.fill();
-    }
-  }
-
-  // Холмы и снег
-  ctx.fillStyle = '#253659';
-  ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h*.58); ctx.quadraticCurveTo(w*.5, h*.49, w, h*.57); ctx.lineTo(w, h); ctx.fill();
-  ctx.fillStyle = '#c5d8ee';
-  ctx.beginPath(); ctx.moveTo(0, h*.66); ctx.quadraticCurveTo(w*.5, h*.6, w, h*.68); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
-
-  // Деревянные домики
-  for (const hs of houses) {
-    const x = hs.x * w, y = hs.y * h;
-    ctx.fillStyle = '#5c3b26'; ctx.fillRect(x - hs.w/2, y - hs.h, hs.w, hs.h);
-    ctx.strokeStyle = 'rgba(25,14,8,.45)'; ctx.lineWidth = 1.5;
-    for (let b = 1; b < 5; b++) {
-      const ly = y - hs.h + (hs.h / 5) * b;
-      ctx.beginPath(); ctx.moveTo(x - hs.w/2, ly); ctx.lineTo(x + hs.w/2, ly); ctx.stroke();
-    }
-    ctx.fillStyle = '#3b2518';
-    ctx.beginPath(); ctx.moveTo(x - hs.w*.62, y - hs.h); ctx.lineTo(x, y - hs.h - 32); ctx.lineTo(x + hs.w*.62, y - hs.h); ctx.fill();
-    ctx.strokeStyle = '#e7f0fa'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(x - hs.w*.62, y - hs.h); ctx.lineTo(x, y - hs.h - 32); ctx.lineTo(x + hs.w*.62, y - hs.h); ctx.stroke();
-    ctx.fillStyle = hs.on ? '#ffd97d' : '#1f2b44';
-    ctx.fillRect(x - 11, y - hs.h * .62, 22, 22);
-    ctx.strokeStyle = '#d6c4ae'; ctx.lineWidth = 2; ctx.strokeRect(x - 11, y - hs.h * .62, 22, 22);
-    if (act === 2 && !hs.on) {
-      ctx.strokeStyle = 'rgba(255,224,150,' + (.4 + .4*Math.sin(t*4)) + ')';
-      ctx.beginPath(); ctx.arc(x, y - hs.h*.5, 22 + 5*Math.sin(t*4), 0, 6.28); ctx.stroke();
-    }
-  }
-
-  // Искры
-  for (const s of sparks) {
-    if (s.ok) continue;
-    ctx.fillStyle = '#ffe59e';
-    ctx.beginPath(); ctx.arc(s.x, s.y, 12 + Math.sin(t*4)*2, 0, 6.28); ctx.fill();
-  }
-
-  // Снег
-  ctx.fillStyle = 'rgba(245,250,255,.85)';
-  for (const s of snow) {
-    s.y += s.v * 0.016; if (s.y > h) { s.y = -4; s.x = Math.random() * w; }
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
-  }
-
-  // Иней
-  if (act === 1) {
-    for (let i = 0; i < frost.length; i++) {
-      const p = frost[i]; if (p.a <= 0.02) continue;
-      ctx.fillStyle = 'rgba(210,228,248,' + p.a + ')';
-      ctx.fillRect(p.x, p.y, 29, 29);
-    }
-  }
-
-  // Рамка окна
-  ctx.strokeStyle = '#3b2418'; ctx.lineWidth = 18; ctx.strokeRect(0, 0, w, h);
-  requestAnimationFrame(loop);
-}
-loop();
-</script>
-</body>
-</html>
+  };
